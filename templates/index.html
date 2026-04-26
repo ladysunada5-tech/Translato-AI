@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translato</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-circles">
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+
+    <div class="glass-container">
+        <h1>Translato<span>AI</span></h1>
+        
+        <div class="translator-box">
+            <div class="section">
+                <select id="source-lang">
+                    {% for code, name in languages.items() %}
+                    <option value="{{ code }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+                <textarea id="input-text" placeholder="Type something..."></textarea>
+            </div>
+
+            <div class="section">
+                <select id="target-lang">
+                    {% for code, name in languages.items() %}
+                    <option value="{{ code }}" {% if code == 'es' %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+                <textarea id="output-text" placeholder="Translation..." readonly></textarea>
+                <button onclick="copyToClipboard()" class="copy-btn">Copy</button>
+            </div>
+        </div>
+
+        <button id="translate-btn" onclick="performTranslation()">Translate</button>
+    </div>
+
+    <script>
+        async function performTranslation() {
+            const text = document.getElementById('input-text').value;
+            const source = document.getElementById('source-lang').value;
+            const target = document.getElementById('target-lang').value;
+            const btn = document.getElementById('translate-btn');
+
+            if (!text) return;
+
+            btn.innerText = "Translating...";
+            
+            const response = await fetch('/translate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text, source, target })
+            });
+
+            const data = await response.json();
+            document.getElementById('output-text').value = data.translated_text || data.error;
+            btn.innerText = "Translate";
+        }
+
+        function copyToClipboard() {
+            const copyText = document.getElementById("output-text");
+            copyText.select();
+            document.execCommand("copy");
+            alert("Copied to clipboard!");
+        }
+    </script>
+</body>
+</html>
